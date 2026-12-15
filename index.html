@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toplama &amp; Dost • 1. Sınıf</title>
+  <style>
+    :root {
+      --bg-photo: url("./arkaplan.jpg");
+      --bg-fallback: linear-gradient(135deg, #d8f3ff 0%, #f6e7ff 50%, #ffe3f1 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --card-2: rgba(253, 247, 255, 0.95);
+      --ink: #243056;
+      --muted: #64748b;
+      --accent: #ff7a59;
+      --accent-2: #4ea8de;
+      --purple: #8b5cf6;
+      --ok: #16a34a;
+      --err: #e11d48;
+      --border: #e4d6f5;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-image: var(--bg-photo), var(--bg-fallback);
+      background-size: cover, auto;
+      background-position: center center, center center;
+      background-repeat: no-repeat, repeat;
+      background-attachment: fixed;
+      color: var(--ink);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(6px);
+    }
+    .brand { font-weight: 900; font-size: 1.15rem; }
+    .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      border: 2px solid var(--border);
+      background: var(--card-2);
+      color: var(--ink);
+      padding: 10px 15px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.secondary { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    button.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    button:hover:not(:disabled) { filter: brightness(0.97); }
+    main { max-width: 1080px; margin: 22px auto; padding: 0 16px; }
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      display: none;
+      backdrop-filter: blur(6px);
+    }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    input, select {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+    }
+
+    .mode-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .mode-btn {
+      padding: 16px 12px;
+      border-radius: 16px;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .camera-box {
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      text-align: center;
+      margin-top: 12px;
+    }
+    video#camVideo {
+      width: 100%;
+      max-width: 340px;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 3px solid var(--accent-2);
+      background: #e2e8f0;
+      display: none;
+      margin: 10px auto;
+    }
+
+    .symbol-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .sym-chip {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+    }
+    .sym-chip.selected {
+      border-color: var(--accent);
+      background: #fff1eb;
+    }
+
+    .kid-photo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .map-track {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin: 14px 0 18px;
+      padding: 10px;
+      background: #eef7ff;
+      border: 2px solid #d6ebff;
+      border-radius: 16px;
+    }
+    .map-step {
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .map-step.done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .map-step.current { background: #ffe4ec; border-color: #ff6b9d; color: #9d174d; }
+
+    .question-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+    .question-box { font-size: 2.4rem; font-weight: 900; }
+    .options { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+    .opt-btn { min-width: 80px; font-size: 1.3rem; padding: 14px 20px; border-radius: 14px; }
+    .feedback { margin-top: 8px; font-weight: 900; font-size: 1.1rem; min-height: 26px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+
+    .beads { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .bead {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid var(--accent-2);
+      background: #fff0f6;
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .bead.counted { background: #4ade80; border-color: #16a34a; color: #052e16; }
+
+    .pet-box {
+      background: linear-gradient(180deg, rgba(230,246,255,0.92) 0%, rgba(255,240,247,0.92) 100%);
+      border: 2px solid #e6d6ff;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .pet-emoji { line-height: 1; transition: transform 0.25s ease; }
+
+    .winner-banner {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #713f12;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .arena { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    @media (max-width: 720px) { .arena { grid-template-columns: 1fr; } }
+    .player-box { border: 2px solid var(--border); border-radius: 16px; padding: 16px; background: var(--card-2); }
+    .player-box.active-turn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,122,89,0.2); }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .hl-card {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: linear-gradient(135deg, #fffdf5, #f5f9ff);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .login-box {
+      max-width: 440px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .req-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .req-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: left; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">TOPLAMA &amp; DOST • 1. SINIF</div>
+    <div class="nav-btns">
+      <button onclick="showPanel('setup')">1. Öğrenci</button>
+      <button onclick="showPanel('petRoom')">2. Dostum</button>
+      <button onclick="showPanel('arena')">3. Yarışma</button>
+      <button onclick="showPanel('leaders')">4. Liderler</button>
+      <button onclick="showPanel('teacher')">5. Öğretmen</button>
+      <button id="soundToggleBtn" type="button" onclick="toggleSound()">🔊 Ses Açık</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. ÖĞRENCİ GİRİŞİ (KAMERA / SEMBOL / İSİM SEÇENEKLİ) -->
+    <section id="setup" class="panel active">
+      <h2 style="margin-top:0;">Hoş geldiniz, başlayabiliriz!</h2>
+
+      <div class="mode-choices">
+        <button type="button" class="mode-btn secondary" onclick="chooseEntryMode('camera')">📷 Kamera ile</button>
+        <button type="button" class="mode-btn purple" onclick="chooseEntryMode('symbol')">🐾 Sembol ile</button>
+        <button type="button" class="mode-btn" onclick="chooseEntryMode('name')">✏️ İsim ile</button>
+      </div>
+
+      <div id="modeCameraBox" class="camera-box" style="display:none;">
+        <video id="camVideo" autoplay playsinline muted></video>
+        <canvas id="camCanvas" width="96" height="96" style="display:none;"></canvas>
+        <div id="camStatus" style="font-weight:800; margin:8px 0;">Kamera başlatılıyor...</div>
+        <button type="button" id="snapMatchBtn" class="purple" onclick="captureAndMatchStudent()" disabled>✨ Fotoğraftan Tanı</button>
+      </div>
+
+      <div id="modeSymbolBox" class="camera-box" style="display:none; text-align:left;">
+        <strong>Sembolünü Seç:</strong>
+        <div id="symbolChips" class="symbol-grid"></div>
+      </div>
+
+      <div id="modeNameBox" class="camera-box" style="display:none; text-align:left;">
+        <strong>İsmini Seç:</strong>
+        <div style="margin-top:10px;">
+          <select id="nameSelect" onchange="selectStudentByName(this.value)"></select>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div id="setupSelectedSummary" style="display:flex; align-items:center; gap:10px; font-weight:900;"></div>
+        <button class="primary" onclick="startAdventure()">▶ Başlayabiliriz</button>
+      </div>
+    </section>
+
+    <!-- 10 SORULUK TUR -->
+    <section id="adventure" class="panel">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+        <div id="advPlayerChip" style="display:flex; align-items:center; gap:8px; font-weight:900;"></div>
+        <span id="advStepBadge" class="badge">1 / 10</span>
+      </div>
+
+      <div id="mapTrack" class="map-track"></div>
+
+      <div class="grid-2">
+        <div>
+          <div class="question-row">
+            <div id="advQuestion" class="question-box"></div>
+            <button type="button" onclick="speakCurrentQuestion()">🔈</button>
+          </div>
+          <div id="advOptions" class="options"></div>
+          <div id="advFeedback" class="feedback"></div>
+          <div id="advBeads" class="beads"></div>
+        </div>
+
+        <div class="pet-box">
+          <div id="advPetIcon" class="pet-emoji" style="font-size:42px;">🥚</div>
+          <div id="advPetLabel" style="margin-top:10px; font-weight:900;">⭐ 0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DOSTUM (SADECE AKTİF ÖĞRENCİ KİLİTLİ) -->
+    <section id="petRoom" class="panel">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+        <h2 style="margin:0;">Dostum</h2>
+        <span id="petRoomActiveBadge" class="badge"></span>
+      </div>
+
+      <div class="pet-box" style="margin-top:16px;">
+        <div id="roomPetIcon" class="pet-emoji" style="font-size:48px;">🥚</div>
+        <div id="roomPetInfo" style="margin-top:10px; font-weight:900; font-size:1.1rem;"></div>
+        <div style="margin-top:14px;">
+          <button id="feedBtn" class="primary" onclick="feedStudent()">🍎 Yemek Ver</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DENK YARIŞMA + YARIŞMA İSTEĞİ GÖNDERME -->
+    <section id="arena" class="panel">
+      <h2>Denk Yarışma</h2>
+
+      <div style="padding:14px; border-radius:16px; background:var(--card-2); border:2px solid var(--border); margin-bottom:14px;">
+        <strong>Kimle Yarışmak İstiyorsun?</strong>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+          <select id="rivalSelect"></select>
+          <button class="purple" type="button" onclick="sendChallengeRequest()">✉️ Yarışma İsteği Gönder</button>
+          <span id="requestSentMsg" style="font-weight:800; color:var(--ok);"></span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="secondary" onclick="pairStudents()">Denk Eşleştir</button>
+        <button class="primary" id="startDuelBtn" onclick="startDuel()" disabled>▶ Yarışı Başlat</button>
+      </div>
+      <div id="pairSummary" style="margin-top:14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-weight:800;">—</div>
+      <div id="winnerBanner" class="winner-banner"></div>
+      <div id="duelBoard" class="arena" style="display:none;">
+        <div class="player-box" id="p1Box"></div>
+        <div class="player-box" id="p2Box"></div>
+      </div>
+    </section>
+
+    <!-- 4. LİDERLER -->
+    <section id="leaders" class="panel">
+      <h2 style="margin-top:0;">Liderlik Tablosu</h2>
+      <div id="leaderHighlights" class="highlights-grid"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Fotoğraf</th>
+            <th>Öğrenci</th>
+            <th>Seviye</th>
+            <th>Tur Sayısı</th>
+          </tr>
+        </thead>
+        <tbody id="publicLeadersBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 5. ÖĞRETMEN PANELİ + YARIŞMA İSTEKLERİ -->
+    <section id="teacher" class="panel">
+      <div id="teacherLoginView">
+        <h2 style="margin-top:0;">Öğretmen Girişi</h2>
+        <div class="login-box">
+          <input id="teacherNameInput" type="text" placeholder="Öğretmen Adı" />
+          <input id="teacherUserInput" type="text" placeholder="Kullanıcı Adı (ogretmen)" />
+          <input id="teacherPassInput" type="password" placeholder="Şifre (1234)" />
+          <div id="teacherLoginMsg" class="feedback err"></div>
+          <button class="primary" type="button" onclick="loginTeacher()">Giriş Yap</button>
+        </div>
+      </div>
+
+      <div id="teacherDashboardView" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="margin:0;">Öğretmen Paneli</h2>
+            <small id="teacherActiveBadge" class="badge"></small>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button onclick="resetAllData()">Verileri Sıfırla</button>
+            <button onclick="logoutTeacher()">Çıkış</button>
+          </div>
+        </div>
+
+        <div style="padding:14px; border-radius:16px; background:var(--card-2); border:2px solid var(--border); margin:14px 0;">
+          <strong>Gelen Yarışma İstekleri</strong>
+          <div id="teacherRequestsList" class="req-list"></div>
+        </div>
+
+        <div style="padding:14px; border-radius:16px; background:var(--card-2); border:2px solid var(--border); margin:14px 0;">
+          <strong>Öğrenci &amp; Fotoğraf Ekle / Güncelle</strong>
+          <div class="grid-2" style="margin-top:10px;">
+            <input id="newStudentName" type="text" placeholder="Öğrenci Adı (Örn: Elif)" />
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="newStudentAvatar">
+                <option value="🐱">🐱 Kedi</option>
+                <option value="🐶">🐶 Köpek</option>
+                <option value="🚗">🚗 Araba</option>
+                <option value="🧸">🧸 Ayıcık</option>
+                <option value="🦄">🦄 Tek Boynuz</option>
+                <option value="🐼">🐼 Panda</option>
+              </select>
+              <input id="newStudentPhotoFile" type="file" accept="image/*" style="padding:7px; font-size:0.88rem;" />
+              <button class="secondary" type="button" onclick="addOrUpdateStudentWithPhoto()">Kaydet</button>
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Fotoğraf</th>
+              <th>Öğrenci</th>
+              <th>Son Tur</th>
+              <th>Seviye</th>
+              <th>Tur Sayısı</th>
+              <th>Yemek</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "sinif_toplama_gorsel_v4";
+    const REQUESTS_KEY = "sinif_yaris_istekleri_v1";
+    const TEACHER_CREDS_KEY = "sinif_ogretmen_giris_v1";
+    const PASS_THRESHOLD = 5;
+
+    const defaultRecords = [
+      { name: "Zeynep", avatar: "🐱", photoData: null, score: 6, level: 2, meals: 1, runs: 2 },
+      { name: "Kerem", avatar: "🚗", photoData: null, score: 3, level: 0, meals: 0, runs: 1 },
+      { name: "Defne", avatar: "🦄", photoData: null, score: 9, level: 4, meals: 1, runs: 3 },
+      { name: "Mert", avatar: "🐶", photoData: null, score: 7, level: 3, meals: 0, runs: 2 }
+    ];
+
+    let selectedStudentName = "Zeynep";
+    let isTeacherLoggedIn = false;
+    let activeTeacherName = "";
+    let soundEnabled = true;
+    let audioCtx = null;
+    let camStream = null;
+
+    function chooseEntryMode(mode) {
+      document.getElementById("modeCameraBox").style.display = mode === "camera" ? "block" : "none";
+      document.getElementById("modeSymbolBox").style.display = mode === "symbol" ? "block" : "none";
+      document.getElementById("modeNameBox").style.display = mode === "name" ? "block" : "none";
+      if (mode === "camera") {
+        requestCameraAndRecognize();
+      } else {
+        stopCamera();
+      }
+    }
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      const v = document.getElementById("camVideo");
+      if (v) v.style.display = "none";
+    }
+
+    function selectStudentByName(name) {
+      if (!name) return;
+      selectedStudentName = name;
+      refreshUI();
+    }
+
+    function getTeacherCreds() {
+      const raw = localStorage.getItem(TEACHER_CREDS_KEY);
+      if (!raw) {
+        const def = { username: "ogretmen", password: "1234" };
+        localStorage.setItem(TEACHER_CREDS_KEY, JSON.stringify(def));
+        return def;
+      }
+      return JSON.parse(raw);
+    }
+
+    function loginTeacher() {
+      const tName = document.getElementById("teacherNameInput").value.trim();
+      const u = document.getElementById("teacherUserInput").value.trim();
+      const p = document.getElementById("teacherPassInput").value;
+      const creds = getTeacherCreds();
+      const msg = document.getElementById("teacherLoginMsg");
+
+      if (!tName || u !== creds.username || p !== creds.password) {
+        msg.textContent = "Bilgileri kontrol edin (Varsayılan: ogretmen / 1234).";
+        return;
+      }
+
+      isTeacherLoggedIn = true;
+      activeTeacherName = tName;
+      msg.textContent = "";
+      document.getElementById("teacherPassInput").value = "";
+      renderTeacherPanel();
+    }
+
+    function logoutTeacher() {
+      isTeacherLoggedIn = false;
+      activeTeacherName = "";
+      renderTeacherPanel();
+    }
+
+    function loadRequests() {
+      return JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]");
+    }
+
+    function saveRequests(reqs) {
+      localStorage.setItem(REQUESTS_KEY, JSON.stringify(reqs));
+      renderTeacherRequests();
+    }
+
+    function sendChallengeRequest() {
+      const rival = document.getElementById("rivalSelect").value;
+      if (!rival || rival === selectedStudentName) return;
+      const reqs = loadRequests();
+      reqs.unshift({
+        id: Date.now(),
+        from: selectedStudentName,
+        to: rival,
+        time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveRequests(reqs);
+      document.getElementById("requestSentMsg").textContent = `✓ ${selectedStudentName} → ${rival} isteği gönderildi.`;
+    }
+
+    function acceptRequestIntoDuel(id) {
+      const reqs = loadRequests();
+      const target = reqs.find(r => r.id === id);
+      if (!target) return;
+      const pA = getStudent(target.from);
+      const pB = getStudent(target.to);
+      if (!pA || !pB) return;
+
+      currentPair = [pA, pB];
+      saveRequests(reqs.filter(r => r.id !== id));
+      showPanel("arena");
+      document.getElementById("pairSummary").innerHTML = `
+        ${renderKidPhotoHTML(pA, 42)} <strong>${pA.name}</strong>
+        <span>🆚</span>
+        ${renderKidPhotoHTML(pB, 42)} <strong>${pB.name}</strong>
+      `;
+      document.getElementById("startDuelBtn").disabled = false;
+      startDuel();
+    }
+
+    function renderTeacherRequests() {
+      const box = document.getElementById("teacherRequestsList");
+      if (!box) return;
+      const reqs = loadRequests();
+      if (!reqs.length) {
+        box.innerHTML = `<span style="color:var(--muted);">Henüz yarışma isteği yok.</span>`;
+        return;
+      }
+      box.innerHTML = reqs.map(r => `
+        <div class="req-item">
+          <span><strong>${r.from}</strong>, <strong>${r.to}</strong> ile yarışmak istiyor. <small>(${r.time})</small></span>
+          <button type="button" class="primary" onclick="acceptRequestIntoDuel(${r.id})">Yarışmayı Başlat</button>
+        </div>
+      `).join("");
+    }
+
+    function renderTeacherPanel() {
+      const loginView = document.getElementById("teacherLoginView");
+      const dashView = document.getElementById("teacherDashboardView");
+      if (!isTeacherLoggedIn) {
+        loginView.style.display = "block";
+        dashView.style.display = "none";
+        return;
+      }
+      loginView.style.display = "none";
+      dashView.style.display = "block";
+      document.getElementById("teacherActiveBadge").textContent = `Öğretmen: ${activeTeacherName}`;
+      renderTeacherRequests();
+    }
+
+    async function requestCameraAndRecognize() {
+      const statusEl = document.getElementById("camStatus");
+      const videoEl = document.getElementById("camVideo");
+      const snapBtn = document.getElementById("snapMatchBtn");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Bu tarayıcıda kamera desteği bulunamadı.";
+        return;
+      }
+
+      try {
+        if (!camStream) {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        }
+        videoEl.srcObject = camStream;
+        videoEl.style.display = "block";
+        snapBtn.disabled = false;
+        statusEl.textContent = "Kamera açık — fotoğrafını çekerek seni tanıyabilirim.";
+      } catch (err) {
+        statusEl.textContent = "Kamera izni verilmedi. Sembol veya İsim ile devam edebilirsin.";
+      }
+    }
+
+    function computeFrameSignature(imgElement, canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(imgElement, 0, 0, canvas.width, canvas.height);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const sig = [];
+      for (let i = 0; i < data.length; i += 16) {
+        sig.push((data[i] + data[i + 1] + data[i + 2]) / 3);
+      }
+      return sig;
+    }
+
+    function compareSignatures(a, b) {
+      if (!a || !b || a.length !== b.length) return Infinity;
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) {
+        sum += Math.abs(a[i] - b[i]);
+      }
+      return sum / a.length;
+    }
+
+    function captureAndMatchStudent() {
+      const videoEl = document.getElementById("camVideo");
+      const canvas = document.getElementById("camCanvas");
+      const statusEl = document.getElementById("camStatus");
+      if (!videoEl.srcObject || videoEl.readyState < 2) return;
+
+      const liveSig = computeFrameSignature(videoEl, canvas);
+      const list = loadRecords();
+      const candidates = list.filter(x => x.photoData);
+
+      if (!candidates.length) {
+        if (list[0]) selectedStudentName = list[0].name;
+        statusEl.textContent = `Tanınan öğrenci: ${selectedStudentName}`;
+        updateSetupSummary();
+        return;
+      }
+
+      let bestStudent = candidates[0];
+      let bestScore = Infinity;
+      let pendingLoads = candidates.length;
+
+      candidates.forEach(st => {
+        const img = new Image();
+        img.onload = () => {
+          const score = compareSignatures(liveSig, computeFrameSignature(img, canvas));
+          if (score < bestScore) {
+            bestScore = score;
+            bestStudent = st;
+          }
+          pendingLoads--;
+          if (pendingLoads === 0) {
+            selectedStudentName = bestStudent.name;
+            statusEl.textContent = `Seni tanıdım: ${bestStudent.name}!`;
+            updateSetupSummary();
+          }
+        };
+        img.src = st.photoData;
+      });
+    }
+
+    async function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Ses Kapalı";
+    }
+
+    async function playApplaudSound() {
+      if (!soundEnabled) return;
+      const ctx = await ensureAudio();
+      if (!ctx) return;
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.45);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const env = Math.sin(Math.min(1, i / (ctx.sampleRate * 0.08)) * Math.PI * 0.5) * Math.exp(-i / (ctx.sampleRate * 0.22));
+        const clapPulse = (Math.floor(i / (ctx.sampleRate * 0.065)) % 2 === 0) ? 1 : 0.35;
+        data[i] = (Math.random() * 2 - 1) * env * clapPulse * 0.7;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1600, ctx.currentTime);
+      filter.Q.setValueAtTime(0.8, ctx.currentTime);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.45, ctx.currentTime);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start();
+
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        const t = ctx.currentTime + idx * 0.08;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.19);
+      });
+    }
+
+    async function playSadSound() {
+      if (!soundEnabled) return;
+      const ctx = await ensureAudio();
+      if (!ctx) return;
+
+      const tones = [
+        { f: 311.13, start: 0.0, dur: 0.22 },
+        { f: 261.63, start: 0.23, dur: 0.34 }
+      ];
+      tones.forEach(item => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sawtooth";
+        const t0 = ctx.currentTime + item.start;
+        osc.frequency.setValueAtTime(item.f, t0);
+        osc.frequency.linearRampToValueAtTime(item.f * 0.94, t0 + item.dur);
+
+        g.gain.setValueAtTime(0.11, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + item.dur);
+
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + item.dur + 0.02);
+      });
+    }
+
+    function speakText(text) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(String(text));
+      utter.lang = "tr-TR";
+      window.speechSynthesis.speak(utter);
+    }
+
+    function loadRecords() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRecords));
+        return JSON.parse(JSON.stringify(defaultRecords));
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveRecords(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      refreshUI();
+    }
+
+    function getStudent(name) {
+      return loadRecords().find(x => x.name.toLowerCase() === String(name).toLowerCase()) || null;
+    }
+
+    function upsertStudent(name, updater) {
+      const list = loadRecords();
+      let idx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+      if (idx < 0) {
+        list.push({ name, avatar: "🧸", photoData: null, score: 0, level: 0, meals: 0, runs: 0 });
+        idx = list.length - 1;
+      }
+      list[idx] = updater(list[idx]);
+      saveRecords(list);
+      return list[idx];
+    }
+
+    function renderKidPhotoHTML(student, size = 64) {
+      if (student && student.photoData) {
+        return `<img src="${student.photoData}" alt="${student.name}" class="kid-photo" style="width:${size}px; height:${size}px;" />`;
+      }
+      const icon = (student && student.avatar) || "🧸";
+      const fontSize = Math.round(size * 0.52);
+      return `<div class="kid-photo" style="width:${size}px; height:${size}px; font-size:${fontSize}px;">${icon}</div>`;
+    }
+
+    function addOrUpdateStudentWithPhoto() {
+      const name = document.getElementById("newStudentName").value.trim();
+      const avatar = document.getElementById("newStudentAvatar").value;
+      const fileInput = document.getElementById("newStudentPhotoFile");
+      if (!name) return;
+
+      const applySave = (photoData) => {
+        upsertStudent(name, prev => ({
+          ...prev,
+          name,
+          avatar,
+          photoData: photoData !== undefined ? photoData : prev.photoData
+        }));
+        selectedStudentName = name;
+        document.getElementById("newStudentName").value = "";
+        fileInput.value = "";
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => applySave(reader.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        applySave(undefined);
+      }
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(REQUESTS_KEY);
+      selectedStudentName = "Zeynep";
+      refreshUI();
+    }
+
+    function showPanel(id) {
+      if (id !== "setup") stopCamera();
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      refreshUI();
+    }
+
+    function getPetVisual(level) {
+      if (!level || level <= 0) return { icon: "🥚", px: 42 };
+      if (level === 1) return { icon: "🐣", px: 48 };
+      if (level === 2) return { icon: "🦊", px: 56 };
+      if (level === 3) return { icon: "🦄", px: 64 };
+      return { icon: "🐉", px: 72 };
+    }
+
+    function makeAdditionQuestion(maxSum = 10) {
+      const a = Math.floor(Math.random() * (maxSum - 1)) + 1;
+      const b = Math.floor(Math.random() * (maxSum - a)) + 1;
+      const ans = a + b;
+      const set = new Set([ans]);
+      while (set.size < 3) {
+        const cand = Math.max(1, ans + (Math.floor(Math.random() * 5) - 2));
+        set.add(cand);
+      }
+      return { a, b, ans, options: [...set].sort(() => Math.random() - 0.5) };
+    }
+
+    let advState = null;
+
+    function speakCurrentQuestion() {
+      if (!advState || !advState.currentQ) return;
+      speakText(`${advState.currentQ.a} artı ${advState.currentQ.b}`);
+    }
+
+    function startAdventure() {
+      ensureAudio();
+      stopCamera();
+      const list = loadRecords();
+      const st = getStudent(selectedStudentName) || list[0] || { name: "Öğrenci", avatar: "🧸", photoData: null, level: 0 };
+      selectedStudentName = st.name;
+
+      advState = {
+        student: st,
+        step: 0,
+        total: 10,
+        correct: 0,
+        currentQ: null,
+        locked: false
+      };
+      showPanel("adventure");
+      renderAdventureStep();
+    }
+
+    function renderMapTrack(currentStep, total) {
+      const track = document.getElementById("mapTrack");
+      track.innerHTML = "";
+      for (let i = 0; i < total; i++) {
+        const div = document.createElement("div");
+        let cls = "map-step";
+        if (i < currentStep) cls += " done";
+        else if (i === currentStep) cls += " current";
+        div.className = cls;
+        div.textContent = i === total - 1 ? "🏁" : i + 1;
+        track.appendChild(div);
+      }
+    }
+
+    function renderAdventureStep() {
+      const s = advState;
+      s.locked = false;
+      s.currentQ = makeAdditionQuestion(10);
+      const vis = getPetVisual(s.student.level);
+
+      renderMapTrack(s.step, s.total);
+      document.getElementById("advPlayerChip").innerHTML = `
+        ${renderKidPhotoHTML(s.student, 38)}
+        <span>${s.student.name} • ✓ ${s.correct} • ⭐ ${s.student.level || 0}</span>
+      `;
+      document.getElementById("advStepBadge").textContent = `${s.step + 1} / ${s.total}`;
+      document.getElementById("advQuestion").textContent = `${s.currentQ.a} + ${s.currentQ.b} = ?`;
+      document.getElementById("advFeedback").textContent = "";
+      document.getElementById("advFeedback").className = "feedback";
+      document.getElementById("advBeads").innerHTML = "";
+
+      const petEl = document.getElementById("advPetIcon");
+      petEl.textContent = vis.icon;
+      petEl.style.fontSize = vis.px + "px";
+      document.getElementById("advPetLabel").textContent = `⭐ ${s.student.level || 0}`;
+
+      const optsEl = document.getElementById("advOptions");
+      optsEl.innerHTML = "";
+      s.currentQ.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAdventureAnswer(opt);
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function renderTouchableBeads(totalCount) {
+      const beadsEl = document.getElementById("advBeads");
+      beadsEl.innerHTML = "";
+      let nextNumber = 1;
+      for (let i = 0; i < totalCount; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bead";
+        b.textContent = "•";
+        b.onclick = () => {
+          if (b.classList.contains("counted")) return;
+          b.classList.add("counted");
+          b.textContent = nextNumber;
+          speakText(nextNumber);
+          nextNumber++;
+        };
+        beadsEl.appendChild(b);
+      }
+    }
+
+    async function checkAdventureAnswer(chosen) {
+      const s = advState;
+      if (s.locked) return;
+      const fb = document.getElementById("advFeedback");
+
+      if (chosen === s.currentQ.ans) {
+        s.locked = true;
+        s.correct++;
+        await playApplaudSound();
+        fb.textContent = "👏 ✓";
+        fb.className = "feedback ok";
+        document.getElementById("advBeads").innerHTML = "";
+
+        setTimeout(() => {
+          s.step++;
+          if (s.step < s.total) renderAdventureStep();
+          else finishAdventure();
+        }, 550);
+      } else {
+        await playSadSound();
+        fb.textContent = "😔 ✕";
+        fb.className = "feedback err";
+        renderTouchableBeads(s.currentQ.a + s.currentQ.b);
+      }
+    }
+
+    async function finishAdventure() {
+      const s = advState;
+      renderMapTrack(s.total, s.total);
+      const passed = s.correct >= PASS_THRESHOLD;
+
+      if (passed) await playApplaudSound();
+      else await playSadSound();
+
+      const updated = upsertStudent(s.student.name, prev => ({
+        ...prev,
+        score: s.correct,
+        runs: (prev.runs || 0) + 1,
+        meals: passed ? (prev.meals || 0) + 1 : (prev.meals || 0)
+      }));
+      s.student = updated;
+
+      document.getElementById("advQuestion").textContent = `${s.correct} / 10`;
+      document.getElementById("advOptions").innerHTML = `
+        <button class="purple" onclick="openStudentPetRoom('${s.student.name}')">🍎 Dostum</button>
+        <button class="primary" onclick="showPanel('arena')">🆚 Yarışma</button>
+      `;
+      document.getElementById("advFeedback").textContent = passed ? "👏 🍎 +1" : "🥚 < 5";
+      document.getElementById("advFeedback").className = passed ? "feedback ok" : "feedback err";
+    }
+
+    function openStudentPetRoom(name) {
+      selectedStudentName = name;
+      showPanel("petRoom");
+    }
+
+    async function feedStudent() {
+      const st = getStudent(selectedStudentName);
+      if (!st) return;
+      await playApplaudSound();
+
+      upsertStudent(st.name, prev => {
+        if ((prev.meals || 0) <= 0) return prev;
+        return {
+          ...prev,
+          meals: prev.meals - 1,
+          level: (prev.level || 0) + 1
+        };
+      });
+      renderPetRoom();
+    }
+
+    function renderPetRoom() {
+      const list = loadRecords();
+      const st = getStudent(selectedStudentName) || list[0] || { name: "Zeynep", level: 0, meals: 0 };
+      selectedStudentName = st.name;
+      const vis = getPetVisual(st.level);
+
+      document.getElementById("petRoomActiveBadge").textContent = `Aktif Öğrenci: ${st.name}`;
+
+      const iconEl = document.getElementById("roomPetIcon");
+      iconEl.textContent = vis.icon;
+      iconEl.style.fontSize = vis.px + "px";
+
+      document.getElementById("roomPetInfo").innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+          ${renderKidPhotoHTML(st, 34)}
+          <span>${st.name} • ⭐ ${st.level || 0} • 🍎 ${st.meals || 0}</span>
+        </div>
+      `;
+      document.getElementById("feedBtn").disabled = (st.meals || 0) <= 0;
+    }
+
+    let currentPair = null;
+    let duelState = null;
+
+    function populateRivalSelect(list) {
+      const sel = document.getElementById("rivalSelect");
+      if (!sel) return;
+      const others = list.filter(x => x.name !== selectedStudentName);
+      sel.innerHTML = others.map(o => `<option value="${o.name}">${o.name} (⭐ ${o.level || 0})</option>`).join("");
+    }
+
+    function pairStudents() {
+      const list = loadRecords();
+      if (list.length < 2) {
+        document.getElementById("pairSummary").textContent = "2+";
+        return;
+      }
+      let bestPair = null;
+      let bestDiff = Infinity;
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const diff = Math.abs(list[i].score - list[j].score);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestPair = [list[i], list[j]];
+          }
+        }
+      }
+      currentPair = bestPair;
+      document.getElementById("winnerBanner").style.display = "none";
+      document.getElementById("pairSummary").innerHTML = `
+        ${renderKidPhotoHTML(bestPair[0], 42)} <strong>${bestPair[0].name}</strong>
+        <span>🆚</span>
+        ${renderKidPhotoHTML(bestPair[1], 42)} <strong>${bestPair[1].name}</strong>
+      `;
+      document.getElementById("startDuelBtn").disabled = false;
+    }
+
+    function startDuel() {
+      ensureAudio();
+      if (!currentPair) return;
+      const avg = (currentPair[0].score + currentPair[1].score) / 2;
+      const maxSum = avg >= 8 ? 16 : 10;
+      document.getElementById("winnerBanner").style.display = "none";
+      duelState = {
+        maxSum,
+        turn: 0,
+        finishedAnnounced: false,
+        players: [0, 1].map(idx => ({
+          ...currentPair[idx],
+          qIndex: 0,
+          totalQ: 5,
+          scoreDuel: 0,
+          q: makeAdditionQuestion(maxSum)
+        }))
+      };
+      document.getElementById("duelBoard").style.display = "grid";
+      renderDuelBoard();
+    }
+
+    async function renderDuelBoard() {
+      [0, 1].forEach(pIdx => {
+        const p = duelState.players[pIdx];
+        const box = document.getElementById(pIdx === 0 ? "p1Box" : "p2Box");
+        const isTurn = duelState.turn === pIdx && p.qIndex < p.totalQ;
+        box.className = "player-box" + (isTurn ? " active-turn" : "");
+
+        if (p.qIndex >= p.totalQ) {
+          box.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${renderKidPhotoHTML(p, 46)}
+              <div><strong>${p.name}</strong><br/><strong>${p.scoreDuel} / ${p.totalQ}</strong></div>
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${renderKidPhotoHTML(p, 42)}
+              <strong>${p.name}</strong>
+            </div>
+            <span class="badge">${isTurn ? "👉 " : ""}${p.qIndex + 1}/${p.totalQ} • ✓ ${p.scoreDuel}</span>
+          </div>
+          <div class="question-box">${p.q.a} + ${p.q.b} = ?</div>
+          <div class="options">
+            ${p.q.options.map(o => `<button class="opt-btn" onclick="answerDuel(${pIdx}, ${o})">${o}</button>`).join("")}
+          </div>
+        `;
+      });
+
+      const p1 = duelState.players[0];
+      const p2 = duelState.players[1];
+      const banner = document.getElementById("winnerBanner");
+
+      if (p1.qIndex >= p1.totalQ && p2.qIndex >= p2.totalQ) {
+        banner.style.display = "flex";
+        if (p1.scoreDuel > p2.scoreDuel) {
+          banner.innerHTML = `<span>🏆</span> ${renderKidPhotoHTML(p1, 52)} <span>${p1.name}</span>`;
+          if (!duelState.finishedAnnounced) {
+            duelState.finishedAnnounced = true;
+            await playApplaudSound();
+            speakText(`Kazanan ${p1.name}!`);
+          }
+        } else if (p2.scoreDuel > p1.scoreDuel) {
+          banner.innerHTML = `<span>🏆</span> ${renderKidPhotoHTML(p2, 52)} <span>${p2.name}</span>`;
+          if (!duelState.finishedAnnounced) {
+            duelState.finishedAnnounced = true;
+            await playApplaudSound();
+            speakText(`Kazanan ${p2.name}!`);
+          }
+        } else {
+          banner.innerHTML = `<span>🤝</span> ${renderKidPhotoHTML(p1, 46)} ${renderKidPhotoHTML(p2, 46)} <span>${p1.name} &amp; ${p2.name}</span>`;
+          if (!duelState.finishedAnnounced) {
+            duelState.finishedAnnounced = true;
+            await playApplaudSound();
+            speakText("Berabere!");
+          }
+        }
+      }
+    }
+
+    async function answerDuel(pIdx, chosen) {
+      const p = duelState.players[pIdx];
+      if (chosen === p.q.ans) {
+        p.scoreDuel++;
+        await playApplaudSound();
+      } else {
+        await playSadSound();
+      }
+      p.qIndex++;
+      if (p.qIndex < p.totalQ) p.q = makeAdditionQuestion(duelState.maxSum);
+      duelState.turn = 1 - pIdx;
+      renderDuelBoard();
+    }
+
+    function renderEntryOptions(list) {
+      const symBox = document.getElementById("symbolChips");
+      symBox.innerHTML = list.map(st => `
+        <button type="button" class="sym-chip ${st.name === selectedStudentName ? "selected" : ""}" onclick="selectStudentByName('${st.name}')">
+          <span style="font-size:1.4rem;">${st.avatar || "🧸"}</span>
+          <span>${st.name}</span>
+        </button>
+      `).join("");
+
+      const nameSel = document.getElementById("nameSelect");
+      nameSel.innerHTML = list.map(st => `<option value="${st.name}">${st.name}</option>`).join("");
+      if (selectedStudentName) nameSel.value = selectedStudentName;
+    }
+
+    function updateSetupSummary() {
+      const st = getStudent(selectedStudentName);
+      const el = document.getElementById("setupSelectedSummary");
+      if (!st) {
+        el.textContent = "";
+        return;
+      }
+      el.innerHTML = `${renderKidPhotoHTML(st, 36)} <span>${st.name} • ⭐ ${st.level || 0} • 🍎 ${st.meals || 0}</span>`;
+    }
+
+    function renderLeaderHighlights(list) {
+      const topStar = [...list].sort((a, b) => (b.level || 0) - (a.level || 0))[0];
+      const topRuns = [...list].sort((a, b) => (b.runs || 0) - (a.runs || 0))[0];
+      const weekStar = [...list].sort((a, b) => ((b.level || 0) + (b.runs || 0)) - ((a.level || 0) + (a.runs || 0)))[0];
+
+      const box = document.getElementById("leaderHighlights");
+      const cards = [
+        { tag: "👑 En Yüksek Seviye", st: topStar, val: `⭐ ${topStar ? topStar.level || 0 : 0}` },
+        { tag: "⚡ En Çok Tur", st: topRuns, val: `▶ ${topRuns ? topRuns.runs || 0 : 0}` },
+        { tag: "🌟 Haftanın Yıldızı", st: weekStar, val: `🏆 ${weekStar ? (weekStar.level || 0) + (weekStar.runs || 0) : 0}` }
+      ];
+
+      box.innerHTML = cards.map(c => c.st ? `
+        <div class="hl-card">
+          ${renderKidPhotoHTML(c.st, 48)}
+          <div>
+            <div style="font-size:0.8rem; font-weight:800; color:var(--muted);">${c.tag}</div>
+            <div style="font-weight:900;">${c.st.name}</div>
+            <span class="badge">${c.val}</span>
+          </div>
+        </div>
+      ` : "").join("");
+
+      document.getElementById("publicLeadersBody").innerHTML = [...list]
+        .sort((a, b) => (b.level || 0) - (a.level || 0))
+        .map(r => `
+          <tr>
+            <td>${renderKidPhotoHTML(r, 38)}</td>
+            <td><strong>${r.name}</strong></td>
+            <td><strong>⭐ ${r.level || 0}</strong></td>
+            <td>${r.runs || 0}</td>
+          </tr>
+        `).join("");
+    }
+
+    function refreshUI() {
+      const list = loadRecords();
+      if (!list.some(x => x.name === selectedStudentName) && list[0]) {
+        selectedStudentName = list[0].name;
+      }
+
+      renderEntryOptions(list);
+      updateSetupSummary();
+      populateRivalSelect(list);
+      renderLeaderHighlights(list);
+      renderTeacherPanel();
+
+      document.getElementById("teacherTableBody").innerHTML = list.map(r => `
+        <tr>
+          <td>${renderKidPhotoHTML(r, 40)}</td>
+          <td><strong>${r.name}</strong></td>
+          <td><strong>${r.score} / 10</strong></td>
+          <td><strong>⭐ ${r.level || 0}</strong></td>
+          <td>${r.runs || 0}</td>
+          <td>🍎 ${r.meals || 0}</td>
+        </tr>
+      `).join("");
+
+      renderPetRoom();
+    }
+
+    refreshUI();
+  </script>
+</body>
+</html>
